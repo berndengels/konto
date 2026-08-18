@@ -1,5 +1,5 @@
 <?php
-namespace App\Lib;
+namespace App\Libs;
 
 use App\Exceptions\WrongUploadException;
 

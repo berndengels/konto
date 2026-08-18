@@ -7,8 +7,10 @@
         <div>
             <x-form id="frm" class="m-0 p-0" :action="route('konto')" method="post">
                 <x-form-group class="d-flex p-0 m-0" inline>
-                    <x-form-select class="m-1 d-inline-block" id="wer" name="wer[]" label="Wer"
-                                   :options="$uniq" :default="$wer" multiple />
+                    <x-form-select class="m-1 d-inline-block" id="recipient" name="recipient[]" label="Wer"
+                                   :options="$recipients" :default="$recipient" multiple />
+                    <x-form-select class="m-1 d-inline-block" id="bookinkTexts" name="bookinkText[]" label="Buchungs-Text"
+                                   :options="$bookinkTexts" :default="$bookinkText" multiple />
                     <x-form-select class="m-1 d-inline-block" id="modus" name="modus" label="Einnahmen oder Ausgaben"
                                    :options="$modi" :default="$modus" />
                     <x-form-input class="m-1 ml-3" type="date" name="start" label="Von" :value="$start" />
@@ -36,10 +38,10 @@
             </tr>
         @foreach ($data as $item)
             <tr class="trItem" data-id="{{ $item->id }}">
-                <td>{{ $item->buchungstag->format('d.m.Y') }}</td>
-                <td>{{ $item->wer }}</td>
+                <td>{{ $item->buchungstag ? $item->buchungstag->format('d.m.Y') : null }}</td>
+                <td>{{ $item->recipient ? $item->recipient->name : $item->wer }}</td>
                 <td>{{ $item->buchungstext }}</td>
-                <td>{{ $item->betrag }} €</td>
+                <td>{{ number_format($item->betrag, 2, ',', '.') }} €</td>
             </tr>
         @endforeach
         </table>
@@ -52,11 +54,6 @@
 @push('inline-scripts')
 <script>
     const $tooltip = $('#tooltip');
-/*
-    $("#wer").change(e => {
-        $("#frm").submit();
-    });
-*/
     $("input[name=reset]").click(e => location.href = "{{ route('konto') }}")
     @if(!$group)
     $('.trItem').click(e => {
@@ -64,7 +61,7 @@
             id = $tr.data('id'),
             url = '/konto/' + id
         ;
-        $tooltip.load(url).show().click(function(){$(this).hide()});
+        $tooltip.load(url).show().click(() => $(this).hide());
     });
     @endif
 </script>

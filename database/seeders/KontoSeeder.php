@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Lib\CSVReader;
+use App\Libs\CSVReader;
 use App\Models\Konto;
 use Illuminate\Database\Seeder;
 

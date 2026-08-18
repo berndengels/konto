@@ -1,8 +1,9 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Lib\CSVReader;
+use App\Libs\CSVReader;
 use App\Models\Konto;
+use App\Models\Recipient;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -15,7 +16,8 @@ class KontoController extends Controller
 {
     use CSVReader;
 
-    protected $uniq;
+    protected $recipients;
+    protected $bookingTexts;
     protected $minDate;
     protected $maxDate;
     protected $modi = [
@@ -26,12 +28,18 @@ class KontoController extends Controller
 
     public function __construct()
     {
-        $this->uniq = Konto::query()
-            ->distinct('wer')
-            ->orderBy('wer')
+        $this->recipients = Recipient::select('id','name')
+            ->orderBy('name')
             ->get()
-            ->keyBy('wer')
-            ->map->wer->prepend('--Bitte wählen--', '');
+            ->keyBy('id')
+            ->map->name->prepend('--Bitte wählen--', '');
+
+        $this->bookingTexts = Konto::select('id','buchungstext')
+            ->orderBy('buchungstext')
+            ->groupBy('buchungstext')
+            ->get()
+            ->keyBy('buchungstext')
+            ->map->buchungstext;
 
         $dates = Konto::query()
             ->selectRaw('MIN(buchungstag) start, MAX(buchungstag) end')
@@ -49,7 +57,8 @@ class KontoController extends Controller
      */
     public function index(Request $request)
     {
-        $wer    = $request->post('wer');
+        $recipient  = $request->post('recipient');
+        $bookinkText = $request->post('bookinkText');
         $group  = $request->post('group');
         $start  = $request->post('start');
         $end    = $request->post('end');
@@ -58,46 +67,49 @@ class KontoController extends Controller
         /**
          * @var $query Builder
          */
-        $query = Konto::sortable();
+        $query = Konto::with(['recipient'])->sortable();
 
         if(count($request->post()) > 0) {
             if($group) {
-                $columns = ['wer','betrag'];
-                $query->groupBy('wer')
-                    ->selectRaw('wer,SUM(betrag) AS betrag')
-//                    ->orderBy('betrag', 'desc')
-                ;
+                $query->groupBy('recipient_id')->selectRaw('id, recipient_id, SUM(betrag) AS betrag');
             }
+
             if($start) {
                 $query->whereDate('buchungstag','>=', $start);
             }
+
             if($end) {
                 $query->whereDate('buchungstag','<=', $end);
             }
-            if($wer) {
-                $query->whereIn('wer', $wer);
+
+            if($recipient) {
+                $query->whereHas('recipient', fn(Builder $q) => $q->whereIn('id', $recipient));
             }
+
+            if($bookinkText) {
+                $query->where('buchungstext', 'like', $bookinkText);
+            }
+
             if($modus) {
                 $query->where('betrag',('+' === $modus) ? '>' : '<',0);
             }
         }
+
         $all = $query->get();
 
-        $sumRevenue = $all->filter(fn($item) => $item['betrag'] > 0)
-            ->sum(fn($item) => $item['betrag'])
-        ;
-        $sumExpenses = $all->filter(fn($item) => $item['betrag'] < 0)
-            ->sum(fn($item) => $item['betrag'])
-        ;
+        $sumRevenue = $all->filter(fn($item) => $item['betrag'] > 0)->sum(fn($item) => $item['betrag']);
+        $sumExpenses = $all->filter(fn($item) => $item['betrag'] < 0)->sum(fn($item) => $item['betrag']);
+
         $profit = $sumRevenue + $sumExpenses;
 
         $count  = $all->count();
         $data   = $query->paginate(100);
-        $uniq   = $this->uniq;
+        $recipients   = $this->recipients;
+        $bookinkTexts = $this->bookingTexts;
         $modi   = $this->modi;
-        $data   = KontoResource::collection($data);
+//        $data   = KontoResource::collection($data);
 
-        return view('admin.konto.index', compact('data','uniq', 'wer', 'group', 'start', 'end', 'count','sumRevenue','sumExpenses','modi','modus','profit'));
+        return view('admin.konto.index', compact('data','recipients','bookinkTexts', 'recipient', 'group', 'start', 'end', 'count','sumRevenue','sumExpenses','modi','modus','profit'));
     }
 
     /**

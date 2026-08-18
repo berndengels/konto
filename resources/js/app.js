@@ -1,9 +1,8 @@
 require('./bootstrap');
-/*
 import axios from "axios";
-import Vue from 'vue';
-import store from './store';
-import Konto from "./components/Konto";
+//import Vue from 'vue';
+//import store from './store';
+//import Konto from "./components/Konto";
 
 window.iAxios = axios.create({
     ...axios.defaults,
@@ -20,7 +19,9 @@ window.iAxios = axios.create({
     withCredentials: true,
     maxRedirects: 5,
 });
-
+import Edit from "./Libs/Edit";
+window.Edit = Edit;
+/*
 $(document).ready(() => {
     if($("#app").is(':visible')) {
         new Vue({

@@ -44,12 +44,17 @@ class Konto extends Model
     use Sortable;
 
     protected $table='konto';
-    protected $dateFormat = 'd.m.Y';
-    protected $dates = ['buchungstag'];
+//    protected $dateFormat = 'd.m.Y';
+//    protected $dates = ['buchungstag'];
     protected $casts = [
         'buchungstag'   => 'date:Y-m-d',
         'betrag'    => 'float',
     ];
     protected $guarded = ['id'];
-    public $sortable = ['wer', 'betrag', 'buchungstag'];
+    public $sortable = ['wer', 'betrag', 'buchungstag','buchungstext'];
+
+    public function recipient()
+    {
+        return $this->belongsTo(Recipient::class, 'recipient_id', 'id');
+    }
 }

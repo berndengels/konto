@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ApiKontoController;
+use App\Http\Controllers\Api\ApiStatisticController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -17,4 +18,5 @@ use App\Http\Controllers\Api\ApiKontoController;
 Route::middleware('auth:api')->get('/user', function (Request $request) {
     return $request->user();
 });
-Route::resource('konto',ApiKontoController::class);
+Route::resource('konto',ApiKontoController::class)->only(['index','show']);
+Route::resource('statistic',ApiStatisticController::class)->only(['index','show']);
