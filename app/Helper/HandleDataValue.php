@@ -1,9 +1,6 @@
 <?php
 
-namespace App\Libs\DataBinds;
-
-use App\Helper\Model;
-use Carbon\Carbon;
+namespace App\Helper;
 
 trait HandleDataValue {
 
@@ -35,31 +32,13 @@ trait HandleDataValue {
                 $default .= $seperator . $this->append;
             }
         }
-
         if($this->fon) {
             $this->link = 'tel:' . $default;
         }
-
         if($this->email) {
             $emailValue = $this->getBoundValue($bind, $this->email === '1' ? $name : $this->email);
             $this->link = 'mailto:' . $emailValue;
         }
-
-        if($this->dateformat) {
-            if($default instanceof Carbon) {
-                $default = $default->format($this->dateformat);
-            } else {
-                $default = $default ? Carbon::make($default)->format($this->dateformat) : null;
-            }
-        }
-
-		if($default && $this->dateisoformat) {
-			if($default instanceof Carbon) {
-				$default = $default->isoFormat($this->dateisoformat);
-			} else {
-				$default = Carbon::make($default)->isoFormat($this->dateisoformat);
-			}
-		}
 
         $this->data =  old($name, $default);
     }

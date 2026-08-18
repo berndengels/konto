@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Libs\DataBinds;
+namespace App\Helper;
 
 use Illuminate\Support\Arr;
 

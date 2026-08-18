@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Libs\DataBinds\DataBinder;
+use App\Helper\DataBinder;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
@@ -10,12 +10,18 @@ class DataBindingServiceProvider extends ServiceProvider
 {
     public function boot()
     {
+/*
+        Blade::directive('bindData', fn ($bind) => '<?php app(\App\Helper\DataBinder::class)->bind(' . $bind . '); ?>');
+        Blade::directive('endBindData', fn () => '<?php app(\App\Helper\DataBinder::class)->pop(); ?>');
+*/
         Blade::directive('bindData', function ($bind) {
-            return '<?php app(DataBinder::class)->bind(' . $bind . '); ?>';
+//            dd($bind);
+            return '<?php app(\App\Helper\DataBinder::class)->bind(' . $bind . '); ?>';
         });
         Blade::directive('endBindData', function () {
-            return '<?php app(DataBinder::class)->pop(); ?>';
+            return '<?php app(\App\Helper\DataBinder::class)->pop(); ?>';
         });
+
     }
 
     /**

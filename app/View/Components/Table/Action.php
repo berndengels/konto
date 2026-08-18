@@ -4,7 +4,7 @@ namespace App\View\Components\Table;
 
 use Closure;
 use Illuminate\Support\Str;
-use App\Libs\DataBinds\DataBinder;
+use App\Helper\DataBinder;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -12,7 +12,7 @@ class Action extends Component
 {
 //    public Model $model;
     public $model;
-    public string $paramName;
+    public ?string $paramName = null;
     public $hasActions = false;
 
     /**
@@ -23,19 +23,13 @@ class Action extends Component
     public function __construct(
         public ?bool $edit = false,
         public ?bool $delete = false,
-        public ?string $routePrefix = ''
+        public ?bool $show = false,
+        public ?bool $info = false,
+        public ?string $routePrefix = 'admin.'
     )
     {
         $this->model = app(DataBinder::class)->get();
-
-        if($this->model && $this->model->count() > 0) {
-            $classBasename = class_basename(get_class($this->model));
-            $this->paramName = lcfirst(Str::singular($classBasename));
-        }
-
-        if($this->edit && $this->delete) {
-            $this->hasActions = true;
-        }
+        $this->paramName = lcfirst(Str::singular(class_basename($this->model)));
     }
 
     /**
@@ -48,10 +42,11 @@ class Action extends Component
         return view('components.table.action', [
             'model'         => $this->model,
             'modelParam'    => $this->paramName,
+            'info'          => $this->info,
+            'show'          => $this->show,
             'edit'          => $this->edit,
             'delete'        => $this->delete,
             'routePrefix'   => $this->routePrefix,
-            'hasActions'    => $this->hasActions,
         ]);
     }
 }

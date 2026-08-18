@@ -4,8 +4,8 @@ namespace App\View\Components\Table;
 
 use Closure;
 use Illuminate\View\Component;
-use App\Libs\DataBinds\DataBinder;
-use App\Libs\DataBinds\HandleDataValue;
+use App\Helper\DataBinder;
+use App\Helper\HandleDataValue;
 use Illuminate\Contracts\View\View;
 
 class Td extends Component

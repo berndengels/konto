@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Libs\DataBinds;
+namespace App\Helper;
+
+use Illuminate\Database\Eloquent\Model;
 
 trait HandleDataModel {
 

@@ -1,6 +1,7 @@
 <?php
 
 use Barryvdh\Debugbar\ServiceProvider as DebugServiceProvide;
+use App\Providers\DataBindingServiceProvider;
 
 return [
 
@@ -180,6 +181,7 @@ return [
         // own stuff
         Kyslik\ColumnSortable\ColumnSortableServiceProvider::class,
         DebugServiceProvide::class,
+        DataBindingServiceProvider::class,
     ],
 
     /*

@@ -109,7 +109,7 @@ class KontoController extends Controller
         $modi   = $this->modi;
 //        $data   = KontoResource::collection($data);
 
-        return view('admin.konto.index', compact('data','recipients','bookinkTexts', 'recipient', 'group', 'start', 'end', 'count','sumRevenue','sumExpenses','modi','modus','profit'));
+        return view('admin.konto.index', compact('data','recipients','bookinkTexts','bookinkText', 'recipient', 'group', 'start', 'end', 'count','sumRevenue','sumExpenses','modi','modus','profit'));
     }
 
     /**

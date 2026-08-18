@@ -17,7 +17,7 @@
                     <x-td field="kontonummer" />
                     <x-td field="fixed" icon />
                     @endBindData
-                    <x-action routePrefix="recipients"/>
+                    <x-action routePrefix="recipients" edit delete />
                 </tr>
             @endforeach
         </x-table>

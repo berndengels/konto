@@ -16,6 +16,7 @@ class RecipientController extends Controller
     public function index()
     {
         $data = Recipient::sortable()->orderBy('name')->paginate(100);
+
         return view('admin.recipients.index', compact('data'));
     }
 
