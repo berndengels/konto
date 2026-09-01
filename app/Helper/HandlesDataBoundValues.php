@@ -2,11 +2,14 @@
 
 namespace App\Helper;
 
-use Illuminate\Support\Str;
+use DateTimeInterface;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 trait HandlesDataBoundValues
 {
@@ -52,12 +55,20 @@ trait HandlesDataBoundValues
         }
 
         $bind = $bind ?: $this->getBoundTarget();
+        $boundValue = data_get($bind, $name);
+        $scopeName = 'scope'.ucfirst($name);
+
+        if(!$boundValue && method_exists($this->model,  $scopeName)) {
+            return $this->getByMethod($bind, $name);
+        }
+
+        if($boundValue instanceof EloquentCollection) {
+            $this->manyRelation = true;
+        }
 
         if ($this->manyRelation) {
             return $this->getAttachedKeysFromRelation($bind, $name);
         }
-
-        $boundValue = data_get($bind, $name);
 
         if ($bind instanceof Model && $boundValue instanceof DateTimeInterface) {
             return $this->formatDateTime($bind, $name, $boundValue);
@@ -105,6 +116,12 @@ trait HandlesDataBoundValues
         ]);
     }
 
+    private function getByMethod($bind, $name)
+    {
+        $fn = $this->count ? 'count' : 'all';
+        return $bind->{$name}($this->value)->$fn();
+    }
+
     /**
      * Returns an array with the attached keys.
      *
@@ -112,21 +129,33 @@ trait HandlesDataBoundValues
      * @param string $name
      * @return void
      */
-    private function getAttachedKeysFromRelation($bind, string $name): ?array
+    private function getAttachedKeysFromRelation($bind, string $name): EloquentCollection|array|int|null
     {
         if (!$bind instanceof Model) {
             return data_get($bind, $name);
         }
 
         $relation = $bind->{$name}();
+        $fn = $this->count ? 'count' : 'all';
 
-        if ($relation instanceof BelongsToMany) {
-            $relatedKeyName = $relation->getRelatedKeyName();
-
+        if ($relation instanceof HasMany) {
+            return $relation->$fn();
+//            $relatedKeyName = $relation->getRelatedKeyName();
+            dd($relation);
+/*
             return $relation->getBaseQuery()
                 ->get($relation->getRelated()->qualifyColumn($relatedKeyName))
                 ->pluck($relatedKeyName)
-                ->all();
+                ->$fn();
+*/
+        }
+
+        if ($relation instanceof BelongsToMany) {
+            $relatedKeyName = $relation->getRelatedKeyName();
+            return $relation->getBaseQuery()
+                ->get($relation->getRelated()->qualifyColumn($relatedKeyName))
+                ->pluck($relatedKeyName)
+                ->$fn();
         }
 
         if ($relation instanceof MorphMany) {
@@ -135,7 +164,7 @@ trait HandlesDataBoundValues
             return $relation->getBaseQuery()
                 ->get($relation->getQuery()->qualifyColumn($parentKeyName))
                 ->pluck($parentKeyName)
-                ->all();
+                ->$fn();
         }
 
         return data_get($bind, $name);

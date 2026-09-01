@@ -19,8 +19,8 @@ window.iAxios = axios.create({
     withCredentials: true,
     maxRedirects: 5,
 });
-import Edit from "./Libs/Edit";
-window.Edit = Edit;
+import Edit from "L@/Edit";
+window.Edit = global.Edit = new Edit;
 /*
 $(document).ready(() => {
     if($("#app").is(':visible')) {

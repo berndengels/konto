@@ -5,9 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Recipient;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use App\Http\Requests\UpdateRecipientRequest;
 
 class RecipientController extends Controller
 {
+    protected $routePrefix = 'recipients';
+    protected $viewPrefix = 'admin.recipients';
+
     /**
      * Display a listing of the resource.
      *
@@ -17,38 +21,7 @@ class RecipientController extends Controller
     {
         $data = Recipient::sortable()->orderBy('name')->paginate(100);
 
-        return view('admin.recipients.index', compact('data'));
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param Recipient $recipient
-     * @return Response
-     */
-    public function show(Recipient $recipient)
-    {
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param Request $request
-     * @return Response
-     */
-    public function store(Request $request)
-    {
-        //
+        return view($this->viewPrefix . '.' . __FUNCTION__, compact('data'));
     }
 
     /**
@@ -59,7 +32,7 @@ class RecipientController extends Controller
      */
     public function edit(Recipient $recipient)
     {
-        //
+        return view($this->viewPrefix . '.' . __FUNCTION__, compact('recipient'));
     }
 
     /**
@@ -69,9 +42,14 @@ class RecipientController extends Controller
      * @param Recipient $recipient
      * @return Response
      */
-    public function update(Request $request, Recipient $recipient)
+    public function update(UpdateRecipientRequest $request, Recipient $recipient)
     {
-        //
+        try {
+            $recipient->update($request->validated());
+            return redirect()->route($this->viewPrefix . '.index')->with('success', 'Daten erfolgreich bearbeitet!');
+        } catch(Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     /**
@@ -82,7 +60,12 @@ class RecipientController extends Controller
      */
     public function destroy(Recipient $recipient)
     {
-        //
+        try {
+            $recipient->delete();
+            return back()->with('success', 'Daten erfolgreich gelöscht!');
+        } catch(Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     public function toggle(Request $request, Recipient $recipient)

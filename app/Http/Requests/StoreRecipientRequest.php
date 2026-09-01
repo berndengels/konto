@@ -13,6 +13,7 @@ class StoreRecipientRequest extends RecipientRequest
     {
         $rules = parent::rules();
         $rules['name'] = 'required|unique:recipients,name';
+
         return $rules;
     }
 }

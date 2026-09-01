@@ -38,10 +38,12 @@ trait CSVReader {
 
         if($hasHeader) {
             $header = str_getcsv(array_shift($lines), $this->delimiter, $this->enclosure, $this->escape);
+
             array_walk($header, function (&$v) {
                 $v = str_replace('beguenstigter/zahlungspflichtiger','wer', strtolower($v));
             });
             foreach($lines as $line) {
+                $line = mb_convert_encoding($line, 'utf-8');
                 $row = str_getcsv($line, $this->delimiter, $this->enclosure, $this->escape);
                 $row = array_combine($header, $row);
 

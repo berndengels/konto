@@ -3,10 +3,18 @@
 @section('title', 'Giro-Recipienten')
 @section('content')
     @if($data->total() > 0)
-        {!! $data->links() !!}
+        <div class="row">
+            <div class="col float-start">
+                {!! $data->links() !!}
+            </div>
+            <div class="col">Total: {{ $data->total() }}</div>
+            <div class="col float-end">
+                <a class="btn btn-sm btn-primary" href="{{ route('konto.importRecipients') }}">Import Recipients</a>
+            </div>
+        </div>
         <x-table :items="$data"
                  :sortable="['name' => 'Name']"
-                 :fields="['ID','Name','Kontonummer','Fixkosten']"
+                 :fields="['ID','Name','Kontonummer','Verwendung','Fixkosten']"
                  isSmall hasActions
         >
             @foreach($data as $item)
@@ -15,7 +23,8 @@
                     <x-td field="id" />
                     <x-td field="name" />
                     <x-td field="kontonummer" />
-                    <x-td field="fixed" icon />
+                    <x-td field="payments" count center />
+                    <x-td field="fixed" bool center />
                     @endBindData
                     <x-action routePrefix="recipients" edit delete />
                 </tr>

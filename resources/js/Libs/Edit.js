@@ -19,10 +19,8 @@ class Edit {
 			$.post(url, data).done(resp => {
 				if(resp[attribute]) {
 					$t.removeClass(clOff).addClass(clOn);
-					$("#"+resp.name).show();
 				} else {
 					$t.removeClass(clOn).addClass(clOff);
-					$("#"+resp.name).hide();
 				}
 				if(reload) {
 					location.reload()

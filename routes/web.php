@@ -11,6 +11,7 @@ Route::group([
     'prefix'  => 'konto',
     'middleware' => 'auth',
 ], function() {
+    Route::get('importRecipients', [KontoController::class, 'importRecipients'])->name('konto.importRecipients');
     Route::get('create', [KontoController::class, 'create'])->name('konto.create');
     Route::post('store', [KontoController::class, 'store'])->name('konto.store');
     Route::get('{konto}', [KontoController::class, 'show'])->name('konto.show');
@@ -20,6 +21,6 @@ Route::group([
 Route::group([
     'middleware' => 'auth',
 ], function() {
-    Route::resource('recipients', RecipientController::class)->except(['show']);
+    Route::resource('recipients', RecipientController::class)->except(['show','create','store']);
     Route::post('recipients/toggle/{recipient}', [RecipientController::class, 'toggle'])->name('toggle');
 });

@@ -25,7 +25,7 @@ class Action extends Component
         public ?bool $delete = false,
         public ?bool $show = false,
         public ?bool $info = false,
-        public ?string $routePrefix = 'admin.'
+        public ?string $routePrefix = ''
     )
     {
         $this->model = app(DataBinder::class)->get();

@@ -8,6 +8,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use App\Http\Resources\KontoResource;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Builder;
 use App\Exceptions\WrongUploadException;
@@ -156,8 +157,7 @@ class KontoController extends Controller
                 Konto::insertOrIgnore($data);
                 @unlink($csvFile);
             }
-        }
-        catch(WrongUploadException $e) {
+        } catch(WrongUploadException $e) {
             return view('admin.konto.create', ['error' => $e->getMessage()]);
         }
         catch(Exception $e) {
@@ -166,5 +166,44 @@ class KontoController extends Controller
         }
 
         return redirect()->route('konto');
+    }
+
+    public function importRecipients()
+    {
+//        DB::connection('mysql')->table('recipients')->truncate();
+
+        Konto::select('recipient_id','wer','kontonummer')
+            ->whereNotNull('wer')
+            ->groupBy('wer')
+            ->orderBy('wer')
+            ->get()
+            ->each(function (Konto $k) {
+                $recipientExisting = Recipient::select()
+                    ->where('name','like', $k->wer)
+                    ->first();
+
+                $data = [
+                    'name'  => $k->wer,
+                    'kontonummer'   => $k->kontonummer,
+                ];
+
+                if($recipientExisting) {
+                    $recipientExisting->update($data);
+                    $recipientExisting->refresh();
+
+                    $recipient = $recipientExisting;
+                } else {
+                    $recipient = Recipient::create($data);
+                }
+
+                if($recipient) {
+                    Konto::where('wer','like', $recipient->name)
+                        ->where('recipient_id', '=', 0)
+                        ->orWhereNull('recipient_id')
+                        ->update(['recipient_id' => $recipient->id]);
+                }
+            });
+
+        return redirect()->route('recipients.index');
     }
 }
