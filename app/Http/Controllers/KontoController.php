@@ -188,10 +188,22 @@ class KontoController extends Controller
         $this->convertToDecimal = ['betrag'];
 
         try {
+            $recipients = Recipient::select('id','name')->orderBy('name')->get()->keyBy('name')->map->id->toArray();
             $data = $this->csv2Array($csvFile);
+
+            foreach($data as $idx => $item) {
+                if('' === $item['wer'] && 'ENTGELTABSCHLUSS' === $item['buchungstext'] && '10050000' === $item['blz']) {
+                    $item['wer'] = 'ENTGELTABSCHLUSS';
+                    $data[$idx]['wer'] = 'ENTGELTABSCHLUSS';
+                }
+                $data[$idx]['recipient_id'] = $recipients[$item['wer']] ?? null;
+            }
+
             if($data) {
                 Konto::insertOrIgnore($data);
                 @unlink($csvFile);
+
+
             }
         } catch(WrongUploadException $e) {
             return view('admin.konto.create', ['error' => $e->getMessage()]);

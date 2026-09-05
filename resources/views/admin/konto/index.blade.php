@@ -5,7 +5,7 @@
 @section('content')
     @if($data->total() > 0)
         <div>
-            <x-form id="frm" class="m-0 p-0" :action="route('konto')" method="post">
+            <x-form id="frm" name="frm" class="m-0 p-0" :action="route('konto')" method="post">
                 <x-form-group class="d-flex p-0 m-0" inline>
                     <x-form-select class="m-1 d-inline-block" id="recipient" name="recipient[]" label="Wer"
                                    :options="$recipients" :default="$recipient" multiple />
@@ -15,7 +15,6 @@
                                    :options="$modi" :default="$modus" />
                     <x-form-input class="m-1 ml-3" type="date" name="start" label="Von" :value="$start" />
                     <x-form-input class="m-1" type="date" name="end" label="Bis" :value="$end" />
-                    <x-form-input class="m-1" type="submit" name="filter" label="Suche" value="filter" />
                     <x-form-input class="m-1" type="button" name="reset" label="Reset" value="Reset" />
                 </x-form-group>
                 <x-form-group class="d-inline-block p-0 my-0" inline>
@@ -55,15 +54,18 @@
 @push('inline-scripts')
 <script>
     const $tooltip = $('#tooltip');
-    $("input[name=reset]").click(e => location.href = "{{ route('konto') }}")
-    @if(!$group)
-    $('.trItem').click(e => {
-        let $tr = $(e.target).parent('tr'),
-            id = $tr.data('id'),
-            url = '/konto/' + id
-        ;
-        $tooltip.load(url).show().click(() => $(this).hide());
-    });
+    $(document).ready(() => {
+        $("input[name=reset]").click(e => location.href = "{{ route('konto') }}")
+        $('#modus').change(() => document.frm.submit());
+        @if(!$group)
+        $('.trItem').click(e => {
+            let $tr = $(e.target).parent('tr'),
+                id = $tr.data('id'),
+                url = '/konto/' + id
+            ;
+            $tooltip.load(url).show().click(() => $(this).hide());
+        });
+    })
     @endif
 </script>
 @endpush

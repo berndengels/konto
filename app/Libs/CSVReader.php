@@ -16,9 +16,8 @@ trait CSVReader {
         return $header !== $format;
     }
 
-    public function csv2Array($filename = '', $hasHeader = true) {
-//        ini_set("auto_detect_line_endings", true); // If having issues on iOS
-
+    public function csv2Array($filename = '', $hasHeader = true)
+    {
         if (!file_exists($filename) || !is_readable($filename)) {
             return false;
         }
