@@ -9,12 +9,13 @@
             </div>
             <div class="col">Total: {{ $data->total() }}</div>
             <div class="col float-end">
-                <a class="btn btn-sm btn-primary" href="{{ route('konto.importRecipients') }}">Import Recipients</a>
+                <a class="btn btn-sm btn-primary" href="{{ route('recipients.create') }}">Neuer Recipient</a>
+                <a class="btn btn-sm btn-primary" class="ms-2" href="{{ route('konto.importRecipients') }}">Import Recipients</a>
             </div>
         </div>
         <x-table :items="$data"
                  :sortable="['name' => 'Name']"
-                 :fields="['ID','Name','Kontonummer','Verwendung','Fixkosten']"
+                 :fields="['ID','Name','Kontonummer','Verwendung','Fixkosten','Fixe Einnahme']"
                  isSmall hasActions
         >
             @foreach($data as $item)
@@ -24,9 +25,10 @@
                     <x-td field="name" />
                     <x-td field="kontonummer" />
                     <x-td field="payments" count center />
-                    <x-td field="fixed" bool center />
+                    <x-td field="fixed_expense" bool selector="switchExpense" />
+                    <x-td field="fixed_income" bool selector="switchIncome" />
                     @endBindData
-                    <x-action routePrefix="recipients" edit delete />
+                    <x-action routePrefix="admin.recipients" edit delete />
                 </tr>
             @endforeach
         </x-table>
@@ -39,7 +41,8 @@
 @push('inline-scripts')
 <script>
 $(document).ready(() => {
-    Edit.toggle("/recipients/toggle", "fixed", true);
+    Edit.toggle("/recipients/toggle", "fixed_expense", true, 'i.switchExpense');
+    Edit.toggle("/recipients/toggle", "fixed_income", true, 'i.switchIncome');
 });
 </script>
 @endpush

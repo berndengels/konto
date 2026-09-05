@@ -21,6 +21,6 @@ Route::group([
 Route::group([
     'middleware' => 'auth',
 ], function() {
-    Route::resource('recipients', RecipientController::class)->except(['show','create','store']);
+    Route::resource('recipients', RecipientController::class)->except('show');
     Route::post('recipients/toggle/{recipient}', [RecipientController::class, 'toggle'])->name('toggle');
 });

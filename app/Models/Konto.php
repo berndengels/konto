@@ -2,6 +2,7 @@
 namespace App\Models;
 
 use Eloquent;
+use Illuminate\Support\Carbon;
 use Kyslik\ColumnSortable\Sortable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,10 +35,19 @@ use Illuminate\Database\Eloquent\Builder;
  * @method static Builder|Konto whereValutadatum($value)
  * @method static Builder|Konto whereVerwendungszweck($value)
  * @method static Builder|Konto whereWaehrung($value)
- * @mixin Eloquent
  * @property string|null $wer
  * @method static Builder|Konto sortable($defaultParameters = null)
  * @method static Builder|Konto whereWer($value)
+ * @property int|null $recipient_id
+ * @property string|null $kategorie
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Recipient|null $recipient
+ * @method static Builder|Konto whereCreatedAt($value)
+ * @method static Builder|Konto whereKategorie($value)
+ * @method static Builder|Konto whereRecipientId($value)
+ * @method static Builder|Konto whereUpdatedAt($value)
+ * @mixin Eloquent
  */
 class Konto extends Model
 {

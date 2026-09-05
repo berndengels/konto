@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Recipient;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use App\Http\Requests\StoreRecipientRequest;
 use App\Http\Requests\UpdateRecipientRequest;
 
 class RecipientController extends Controller
@@ -24,6 +25,28 @@ class RecipientController extends Controller
         return view($this->viewPrefix . '.' . __FUNCTION__, compact('data'));
     }
 
+    public function create()
+    {
+        return view($this->viewPrefix . '.' . __FUNCTION__);
+    }
+
+
+    /**
+     * Store the specified resource in storage.
+     *
+     * @param Request $request
+     * @param Recipient $recipient
+     * @return Response
+     */
+    public function store(StoreRecipientRequest $request, Recipient $recipient)
+    {
+        try {
+            $recipient = Recipient::create($request->validated());
+            return redirect()->route($this->routePrefix . '.index')->with('success', 'Daten erfolgreich angelegt!');
+        } catch(Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
     /**
      * Show the form for editing the specified resource.
      *
@@ -46,7 +69,7 @@ class RecipientController extends Controller
     {
         try {
             $recipient->update($request->validated());
-            return redirect()->route($this->viewPrefix . '.index')->with('success', 'Daten erfolgreich bearbeitet!');
+            return redirect()->route($this->routePrefix . '.index')->with('success', 'Daten erfolgreich bearbeitet!');
         } catch(Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -75,6 +98,7 @@ class RecipientController extends Controller
             $value      = (bool) $request->post('value');
             $recipient->update([$attribute => $value]);
             $recipient->refresh();
+
             return response()->json($recipient);
         }
 

@@ -25,6 +25,8 @@ class KontoController extends Controller
         null => 'Bitte wählen',
         '+' => 'Einnahmen',
         '-' => 'Ausgaben',
+        '--' => 'Fixe Ausgabe',
+        '++' => 'Fixe Einnahme',
     ];
 
     public function __construct()
@@ -64,6 +66,9 @@ class KontoController extends Controller
         $start  = $request->post('start');
         $end    = $request->post('end');
         $modus  = $request->post('modus');
+        $sort   = $request->input('sort');
+        $direction   = $request->input('direction');
+        $filter = $request->input('filter');
 
         /**
          * @var $query Builder
@@ -92,7 +97,18 @@ class KontoController extends Controller
             }
 
             if($modus) {
-                $query->where('betrag',('+' === $modus) ? '>' : '<',0);
+                switch ($modus) {
+                    case '++':
+                        $query->whereHas('recipient', fn(Builder $q) => $q->whereFixedIncome(true));
+                        break;
+                    case '--':
+                        $query->whereHas('recipient', fn(Builder $q) => $q->whereFixedExpense(true));
+                        break;
+                    case '+':
+                    case '-':
+                    $query->where('betrag',('+' === $modus) ? '>' : '<',0);
+                        break;
+                }
             }
         }
 
@@ -102,15 +118,35 @@ class KontoController extends Controller
         $sumExpenses = $all->filter(fn($item) => $item['betrag'] < 0)->sum(fn($item) => $item['betrag']);
 
         $profit = $sumRevenue + $sumExpenses;
-
+        $appends = [
+            'recipient'  => $recipient,
+            'bookinkText'  => $bookinkText,
+            'group'  => $group,
+            'start'  => $start,
+            'end'  => $end,
+            'modus'  => $modus,
+            'filter'    => $filter,
+            'sort'  => $sort,
+            'direction' => $direction,
+        ];
         $count  = $all->count();
-        $data   = $query->paginate(100);
+        $data   = $query->paginate(100)->appends($appends);
         $recipients   = $this->recipients;
         $bookinkTexts = $this->bookingTexts;
         $modi   = $this->modi;
-//        $data   = KontoResource::collection($data);
 
-        return view('admin.konto.index', compact('data','recipients','bookinkTexts','bookinkText', 'recipient', 'group', 'start', 'end', 'count','sumRevenue','sumExpenses','modi','modus','profit'));
+        return view('admin.konto.index', [
+            'data'  => $data,
+            'count'  => $count,
+            'recipients'  => $recipients,
+            'modi'  => $modi,
+            'bookinkTexts' => $bookinkTexts,
+            'sumRevenue'    => $sumRevenue,
+            'sumExpenses'   => $sumExpenses,
+            'profit'    => $profit,
+            'appends' => collect($appends)->filter(fn($v) => $v),
+            ...$appends,
+        ]);
     }
 
     /**

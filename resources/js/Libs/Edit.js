@@ -14,8 +14,10 @@ class Edit {
 					"attribute": attribute,
 					"value": toggle,
 					"_token": token
-				}
-			;
+				};
+
+            console.info('data', data);
+
 			$.post(url, data).done(resp => {
 				if(resp[attribute]) {
 					$t.removeClass(clOff).addClass(clOn);

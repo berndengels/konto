@@ -6,9 +6,15 @@ use Carbon\Carbon;
  */
 @endphp
 @if(is_bool($data) && method_exists($model, 'icon'))
-    <td class="align-center justify-content-center align-middle align-content-center @if($style) {{ $style }} @endif" @if($id) id="{{ $id }}" @endif rel="{{ $model->id }}">
-        {!! $model->icon($col) !!}
-    </td>
+    @if($selector)
+        <td class="align-center justify-content-center align-middle align-content-center @if($style) {{ $style }} @endif" @if($id) id="{{ $id }}" @endif rel="{{ $model->id }}">
+            {!! $model->icon($col, $selector) !!}
+        </td>
+    @else
+        <td class="align-center justify-content-center align-middle align-content-center @if($style) {{ $style }} @endif" @if($id) id="{{ $id }}" @endif rel="{{ $model->id }}">
+            {!! $model->icon($col) !!}
+        </td>
+    @endif
 @else
     <td class="@if($style){{ $style }} @endif" @if($id) id="{{ $id }}" @endif style="@if($color)color:{{ $data }}; @endif @if($center)text-align:align-center; @endif">
         @if($icon)<i class="link-icon {{ $icon }} mr-1"></i>@endif

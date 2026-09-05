@@ -141,7 +141,6 @@ trait HandlesDataBoundValues
         if ($relation instanceof HasMany) {
             return $relation->$fn();
 //            $relatedKeyName = $relation->getRelatedKeyName();
-            dd($relation);
 /*
             return $relation->getBaseQuery()
                 ->get($relation->getRelated()->qualifyColumn($relatedKeyName))

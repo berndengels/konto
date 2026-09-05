@@ -14,7 +14,8 @@ class RecipientRequest extends AdminRequest
         return [
             'name'  => 'required',
             'kontonummer'  => '',
-            'fixed'  => '',
+            'fixed_expense'  => '',
+            'fixed_income'  => ','
         ];
     }
 }

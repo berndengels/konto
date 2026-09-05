@@ -23,7 +23,8 @@
                 </x-form-group>
             </x-form>
         </div>
-        {{ $data->appends(request()->except(['_token']))->links() }}
+        {{ $data->appends($appends->except(['page','_token'])->toArray())->links() }}
+
         <h5>Treffer: {{ $count }}
             <span class="ml-5 text-primary"><b>Einnahmen {{ number_format($sumRevenue, 2, ',', '.') }} €</b></span>
             <span class="ml-5 text-danger"><b>Ausgaben {{ number_format($sumExpenses, 2, ',', '.') }} €</b></span>
@@ -45,7 +46,7 @@
             </tr>
         @endforeach
         </table>
-        {{ $data->appends(request()->except(['_token']))->links() }}
+        {{ $data->appends($appends->except(['page','_token'])->toArray())->links() }}
     @else
         <h5>Keine Daten vorhanden</h5>
     @endif
