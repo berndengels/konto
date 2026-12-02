@@ -138,33 +138,24 @@ trait HandlesDataBoundValues
         $relation = $bind->{$name}();
         $fn = $this->count ? 'count' : 'all';
 
-        if ($relation instanceof HasMany) {
-            return $relation->$fn();
-//            $relatedKeyName = $relation->getRelatedKeyName();
-/*
-            return $relation->getBaseQuery()
-                ->get($relation->getRelated()->qualifyColumn($relatedKeyName))
-                ->pluck($relatedKeyName)
-                ->$fn();
-*/
-        }
-
-        if ($relation instanceof BelongsToMany) {
-            $relatedKeyName = $relation->getRelatedKeyName();
-            return $relation->getBaseQuery()
-                ->get($relation->getRelated()->qualifyColumn($relatedKeyName))
-                ->pluck($relatedKeyName)
-                ->$fn();
-        }
-
-        if ($relation instanceof MorphMany) {
-            $parentKeyName = $relation->getLocalKeyName();
-
-            return $relation->getBaseQuery()
-                ->get($relation->getQuery()->qualifyColumn($parentKeyName))
-                ->pluck($parentKeyName)
-                ->$fn();
-        }
+		switch (true) {
+			case $relation instanceof HasMany:
+				return $relation->getBaseQuery()->$fn();
+			case $relation instanceof BelongsToMany:
+				$relatedKeyName = $relation->getRelatedKeyName();
+				return $relation->getBaseQuery()
+					->get($relation->getRelated()
+						->qualifyColumn($relatedKeyName))
+					->pluck($relatedKeyName)
+					->$fn();
+			case $relation instanceof MorphMany:
+				$parentKeyName = $relation->getLocalKeyName();
+				return $relation->getBaseQuery()
+					->get($relation->getQuery()
+						->qualifyColumn($parentKeyName))
+					->pluck($parentKeyName)
+					->$fn();
+		}
 
         return data_get($bind, $name);
     }

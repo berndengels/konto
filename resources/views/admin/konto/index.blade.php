@@ -15,7 +15,8 @@
                                    :options="$modi" :default="$modus" />
                     <x-form-input class="m-1 ml-3" type="date" name="start" label="Von" :value="$start" />
                     <x-form-input class="m-1" type="date" name="end" label="Bis" :value="$end" />
-                    <x-form-input class="m-1" type="button" name="reset" label="Reset" value="Reset" />
+                    <x-form-submit class="m-1" name="filter" label="Filter" value="1" />
+                    <x-form-input class="m-1" type="button" name="reset" value="Reset" />
                 </x-form-group>
                 <x-form-group class="d-inline-block p-0 my-0" inline>
                     <x-form-input class="m-1 col-12 btn btn-sm btn-primary" type="submit" name="group" value="groupBy Wer" />
